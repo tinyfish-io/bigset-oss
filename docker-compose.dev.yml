@@ -65,7 +65,7 @@ services:
     env_file:
       - .env
     ports:
-      - "4111:4111"
+      - "127.0.0.1:4111:4111"
     volumes:
       - ./backend/src:/app/src
       - ./scripts:/scripts:ro

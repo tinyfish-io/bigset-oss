@@ -1,7 +1,13 @@
 import { Mastra } from "@mastra/core/mastra";
+import { SimpleAuth } from "@mastra/core/server";
 import { inferSchemaWorkflow } from "./workflows/infer-schema.js";
 import { populateWorkflow } from "./workflows/populate.js";
 import { updateWorkflow } from "./workflows/update.js";
+
+const studioToken = process.env.MASTRA_STUDIO_TOKEN;
+if (!studioToken) {
+  throw new Error("MASTRA_STUDIO_TOKEN is required");
+}
 
 /**
  * Mastra registry.
@@ -16,4 +22,9 @@ import { updateWorkflow } from "./workflows/update.js";
  */
 export const mastra = new Mastra({
   workflows: { inferSchemaWorkflow, populateWorkflow, updateWorkflow },
+  server: {
+    auth: new SimpleAuth({
+      tokens: { [studioToken]: { id: "studio" } },
+    }),
+  },
 });

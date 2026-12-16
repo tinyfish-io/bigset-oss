@@ -8,6 +8,7 @@ set -u
 
 CONVEX="${CONVEX_URL:-http://localhost:3210}"
 FRONTEND="${FRONTEND_URL:-http://localhost:3500}"
+MASTRA="${MASTRA_URL:-http://localhost:4111}"
 FAIL=0
 
 run_test() {
@@ -90,6 +91,10 @@ run_test "GET /dashboard (anon)         -> 307" \
   "$([ "$(curl -s -o /dev/null -w '%{http_code}' "$FRONTEND/dashboard")" = "307" ] && echo PASS || echo FAIL)"
 run_test "GET /dataset/new (anon)       -> 307" \
   "$([ "$(curl -s -o /dev/null -w '%{http_code}' "$FRONTEND/dataset/new")" = "307" ] && echo PASS || echo FAIL)"
+
+section "Mastra Studio API — unauthenticated workflow access must be rejected"
+run_test "GET /api/workflows without token -> 401" \
+  "$([ "$(curl -s -o /dev/null -w '%{http_code}' "$MASTRA/api/workflows")" = "401" ] && echo PASS || echo FAIL)"
 
 echo ""
 if [ "$FAIL" = "0" ]; then
