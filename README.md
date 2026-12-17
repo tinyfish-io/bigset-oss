@@ -211,7 +211,7 @@ Once everything is ready, you'll see:
 |---------|-----|
 | **BigSet app** | [localhost:3500](http://localhost:3500) |
 | **Convex dashboard** | [localhost:6791](http://localhost:6791) |
-| **Mastra Studio** (workflow inspector) | [localhost:4111](http://localhost:4111) |
+| **Mastra Studio** (workflow inspector) | [localhost:4111](http://localhost:4111) — sign in with `MASTRA_STUDIO_TOKEN` from `.env` |
 
 Open [localhost:3500](http://localhost:3500). The setup screen will ask for
 TinyFish and OpenRouter credentials and save them to your OS keychain for this

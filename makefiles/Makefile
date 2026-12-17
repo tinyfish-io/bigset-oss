@@ -30,7 +30,7 @@ dev: validate-dev-env install-deps start-local-keychain
 	@echo ""
 	@echo "BigSet is ready!"
 	@echo "  App:              http://localhost:3500"
-	@echo "  Mastra Studio:    http://localhost:4111"
+	@echo "  Mastra Studio:    http://localhost:4111  (token: MASTRA_STUDIO_TOKEN in .env)"
 	@echo "  Convex Dashboard: http://localhost:6791"
 	@echo ""
 	docker compose -f docker-compose.dev.yml logs -f
@@ -39,6 +39,17 @@ validate-dev-env:
 	@if [ ! -f .env ]; then \
 		printf "# Auto-created by make dev. Leave PROD unset for local mode.\n" > .env; \
 		echo "Created local .env"; \
+	fi
+	@if [ -s .env ] && [ -n "$$(tail -c 1 .env)" ]; then printf '\n' >> .env; fi
+	@studio_token="$$(grep '^MASTRA_STUDIO_TOKEN=' .env | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//')"; \
+	case "$$studio_token" in \"*\") studio_token="$${studio_token#\"}"; studio_token="$${studio_token%\"}";; \'*\') studio_token="$${studio_token#\'}"; studio_token="$${studio_token%\'}";; esac; \
+	if [[ -z "$$studio_token" ]]; then \
+		token="$$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"; \
+		if grep -q '^MASTRA_STUDIO_TOKEN=' .env; then \
+			sed -i.bak "s#^MASTRA_STUDIO_TOKEN=.*#MASTRA_STUDIO_TOKEN=$$token#" .env && rm -f .env.bak; \
+		else \
+			echo "MASTRA_STUDIO_TOKEN=$$token" >> .env; \
+		fi; \
 	fi
 	@prod="$$(grep '^PROD=' .env | cut -d= -f2-)"; \
 	if [[ "$$prod" != "1" ]]; then \
