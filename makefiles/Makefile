@@ -40,7 +40,10 @@ validate-dev-env:
 		printf "# Auto-created by make dev. Leave PROD unset for local mode.\n" > .env; \
 		echo "Created local .env"; \
 	fi
-	@if ! grep -q '^MASTRA_STUDIO_TOKEN=.' .env; then \
+	@if [ -s .env ] && [ -n "$$(tail -c 1 .env)" ]; then printf '\n' >> .env; fi
+	@studio_token="$$(grep '^MASTRA_STUDIO_TOKEN=' .env | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//')"; \
+	case "$$studio_token" in \"*\") studio_token="$${studio_token#\"}"; studio_token="$${studio_token%\"}";; \'*\') studio_token="$${studio_token#\'}"; studio_token="$${studio_token%\'}";; esac; \
+	if [[ -z "$$studio_token" ]]; then \
 		token="$$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"; \
 		if grep -q '^MASTRA_STUDIO_TOKEN=' .env; then \
 			sed -i.bak "s#^MASTRA_STUDIO_TOKEN=.*#MASTRA_STUDIO_TOKEN=$$token#" .env && rm -f .env.bak; \
